@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  main-server:
+    build: ./Computer
+    container_name: main-server
+    command: python main_server.py
+    restart: always
+    networks:
+      - ros-net
+    volumes:
+      - data-volume:/app/logs
+
+  ai-server:
+    build: ./Computer
+    container_name: ai-server
+    command: python ai_server.py
+    restart: always
+    networks:
+      - ros-net
+
+  admin-pc:
+    build: ./Computer
+    container_name: admin-pc
+    command: python admin_pc.py
+    restart: always
+    networks:
+      - ros-net
+
+  sensor-node:
+    build: ./Robot
+    container_name: sensor-node
+    command: python sensor_node.py
+    restart: always
+    privileged: true
+    devices:
+      - "/dev/ttyUSB0:/dev/ttyUSB0" # Example for serial sensors
+    networks:
+      - ros-net
+
+  camera-streamer:
+    build: ./Robot
+    container_name: camera-streamer
+    command: python udp_cam_streamer.py
+    restart: always
+    privileged: true
+    devices:
+      - "/dev/video0:/dev/video0" # Example for camera access
+    networks:
+      - ros-net
+
+networks:
+  ros-net:
+    driver: bridge
+
+volumes:
+  data-volume:
+
